@@ -241,7 +241,7 @@ const data = [
  "可这家看起来更像一座高级度假酒店。",
  [["exklusiv", "高档的"],
   ["das Ferienhotel, -s", "度假酒店"]],
- "<b>aussehen wie</b>：看起来像；mehr … wie（口语，规范是 als）。"],
+ "<b>aussehen wie</b>：看起来像；mehr 在这里是“更像是”。"],
 
 [85, "Das war wohl auch so ein Vorteil, wenn man viel Geld hat.",
  "这大概也是有钱的好处之一吧。",
