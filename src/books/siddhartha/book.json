@@ -1,0 +1,12 @@
+{
+  "month": "2027-09",
+  "zh": "悉达多",
+  "title": "Siddhartha",
+  "author": "Hermann Hesse",
+  "tag": "小说 · 心灵成长",
+  "note": "婆罗门之子离家求道，兜兜转转，最后在一条河边找到答案。",
+  "color": "#8a7444",
+  "prefix": "siddhartha",
+  "password_secret": "BOOK_PASSWORD",
+  "chapters": []
+}

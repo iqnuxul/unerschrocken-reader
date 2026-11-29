@@ -1,0 +1,12 @@
+{
+  "month": "2027-12",
+  "zh": "斯坦福大学人生设计课",
+  "title": "Mach, was du willst",
+  "author": "Bill Burnett / Dave Evans",
+  "tag": "人生规划",
+  "note": "用设计师的思维规划人生：先做原型，多试几种可能，再决定方向。",
+  "color": "#c2432f",
+  "prefix": "mach-was-du-willst",
+  "password_secret": "BOOK_PASSWORD",
+  "chapters": []
+}
