@@ -6,6 +6,7 @@
   "tag": "散文",
   "note": "在语言之间旅行，词语生出新的意思。",
   "color": "#5b5ea6",
+  "cover": "img/ueberseezungen.jpg",
   "prefix": "ueberseezungen",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []

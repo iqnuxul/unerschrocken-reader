@@ -6,6 +6,7 @@
   "tag": "科普",
   "note": "用科学找到我们都能同意的事实。",
   "color": "#c0392b",
+  "cover": "img/kleinste-wirklichkeit.jpg",
   "prefix": "kleinste-wirklichkeit",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []

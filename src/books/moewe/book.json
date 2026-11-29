@@ -6,6 +6,7 @@
   "tag": "幽默随笔 · 自我成长",
   "note": "一心追求和谐的老好人，学着像海鸥一样，不再讨好所有人。",
   "color": "#c4566e",
+  "cover": "img/moewe.jpg",
   "prefix": "moewe",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []

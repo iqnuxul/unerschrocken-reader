@@ -6,6 +6,7 @@
   "tag": "人生规划",
   "note": "用设计师的思维规划人生：先做原型，多试几种可能，再决定方向。",
   "color": "#c2432f",
+  "cover": "img/mach-was-du-willst.jpg",
   "prefix": "mach-was-du-willst",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []
