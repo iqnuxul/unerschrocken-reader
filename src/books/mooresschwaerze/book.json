@@ -6,7 +6,7 @@
   "tag": "犯罪惊悚",
   "note": "人称「冰山女士」的科隆法医，忍不住亲自追查凶手。系列第一部。",
   "color": "#7d2a2a",
-  "cover": "img/mooresschwaerze.jpg",
+  "book_cover": "img/mooresschwaerze.jpg",
   "prefix": "mooresschwaerze",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []

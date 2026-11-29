@@ -6,7 +6,7 @@
   "tag": "言情 · 校园",
   "note": "德剧《Maxton Hall》原著：奖学金女孩和富家少爷，从针锋相对到心动。",
   "color": "#2b3350",
-  "cover": "img/save-me.jpg",
+  "book_cover": "img/save-me.jpg",
   "prefix": "save-me",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []

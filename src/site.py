@@ -165,8 +165,10 @@ FOOT = f"""<footer>为爱发电：{AFDIAN} style="color:inherit">小怪</a><br>�
 """
 
 def cover_html(b, cls="cv"):
-    if b.get("cover"):
-        return f'<img class="{cls}" src="{esc(b["cover"])}" alt="{esc(b["title"])}">'
+    # 书架和目录页用书封 book_cover；没有的话退回 cover（精读页头像插画）
+    img = b.get("book_cover") or b.get("cover")
+    if img:
+        return f'<img class="{cls}" src="{esc(img)}" alt="{esc(b["title"])}">'
     return (f'<div class="{cls} ph" style="--c:{b["color"]}"><b>{esc(b["zh"])}</b><i>{esc(b["title"])}</i>'
             f'<span>{esc(b["author"])}</span></div>')
 

@@ -6,6 +6,7 @@
   "tag": "儿童理财",
   "note": "一只会说话的狗，教女孩吉娅理财。",
   "color": "#d2691e",
+  "book_cover": "img/money-cover.jpg",
   "cover": "img/money.png",
   "prefix": "money",
   "password_secret": "MONEY_PASSWORD",

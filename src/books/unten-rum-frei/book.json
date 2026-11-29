@@ -6,7 +6,7 @@
   "tag": "女性主义",
   "note": "从身体到政治，谈性别与自由。",
   "color": "#d35400",
-  "cover": "img/unten-rum-frei.jpg",
+  "book_cover": "img/unten-rum-frei.jpg",
   "prefix": "unten-rum-frei",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []

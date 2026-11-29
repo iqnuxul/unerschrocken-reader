@@ -6,7 +6,7 @@
   "tag": "小说 · 心灵成长",
   "note": "婆罗门之子离家求道，兜兜转转，最后在一条河边找到答案。",
   "color": "#8a7444",
-  "cover": "img/siddhartha.jpg",
+  "book_cover": "img/siddhartha.jpg",
   "prefix": "siddhartha",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []

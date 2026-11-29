@@ -6,7 +6,7 @@
   "tag": "反乌托邦小说",
   "note": "健康至上的国家里，一个女人的反抗。",
   "color": "#a0466e",
-  "cover": "img/corpus-delicti.jpg",
+  "book_cover": "img/corpus-delicti.jpg",
   "prefix": "corpus-delicti",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []

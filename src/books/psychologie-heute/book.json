@@ -6,7 +6,7 @@
   "tag": "心理学杂志",
   "note": "德国心理学月刊，把研究讲成日常生活里用得上的话。",
   "color": "#c23b5a",
-  "cover": "img/psychologie-heute.jpg",
+  "book_cover": "img/psychologie-heute.jpg",
   "prefix": "psychologie-heute",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []

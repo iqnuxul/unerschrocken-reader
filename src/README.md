@@ -43,7 +43,8 @@ const data = [
   "tag": "奇幻小说",
   "note": "书架卡片上的一句话简介",
   "color": "#c26a1b",
-  "cover": "img/momo.png",
+  "book_cover": "img/momo.jpg",
+  "cover": "img/momo-avatar.png",
   "prefix": "momo",
   "password_secret": "BOOK_PASSWORD",
   "speak_word": "Momo",
@@ -53,7 +54,9 @@ const data = [
 }
 ```
 
-- `month` 决定书架上的年份和月份；`cover` 可省略，会自动用 `color` 做纯色封面。
+- `month` 决定书架上的年份和月份。
+- `book_cover` 是书的封面照片，显示在书架和目录页；`cover` 是精读页标题旁的小插画（线稿效果最好，深色模式会反色）。
+  书架和目录页优先用 `book_cover`，没有就用 `cover`；两个都没有，会自动用 `color` 做纯色封面。
 - `prefix` 决定页面文件名：目录 `momo-index.html`，章节 `momo1.html`、`momo2.html`…
 - `chapters` 可以先写空列表 `[]`，有数据的章节会自动出现在目录里。
 - `password_secret` 是密码的 Secret 名。在仓库 **Settings → Secrets and variables → Actions** 里添加同名 Secret。

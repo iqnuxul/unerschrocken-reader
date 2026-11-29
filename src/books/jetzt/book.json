@@ -6,7 +6,7 @@
   "tag": "心灵成长",
   "note": "活在当下，从思绪里抽身。",
   "color": "#3b6ea8",
-  "cover": "img/jetzt.jpg",
+  "book_cover": "img/jetzt.jpg",
   "prefix": "jetzt",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []

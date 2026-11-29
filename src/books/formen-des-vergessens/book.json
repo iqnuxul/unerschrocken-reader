@@ -6,7 +6,7 @@
   "tag": "文化记忆",
   "note": "遗忘不只是记不住，它能筛选记忆、被权力利用，也能让人重新开始。",
   "color": "#5f7f86",
-  "cover": "img/formen-des-vergessens.jpg",
+  "book_cover": "img/formen-des-vergessens.jpg",
   "prefix": "formen-des-vergessens",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []

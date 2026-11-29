@@ -6,7 +6,7 @@
   "tag": "女性主义理论",
   "note": "女性的劳动为什么总被看不见？米斯说：资本积累离不开它。",
   "color": "#8e3b46",
-  "cover": "img/patriarchat-und-kapital.jpg",
+  "book_cover": "img/patriarchat-und-kapital.jpg",
   "prefix": "patriarchat-und-kapital",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []

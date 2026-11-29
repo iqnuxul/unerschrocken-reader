@@ -6,7 +6,7 @@
   "tag": "图像小说",
   "note": "两位普通人在战争中的日记，图文交织。",
   "color": "#b8452b",
-  "cover": "img/im-krieg.jpg",
+  "book_cover": "img/im-krieg.jpg",
   "prefix": "im-krieg",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []

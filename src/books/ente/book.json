@@ -6,7 +6,7 @@
   "tag": "绘本",
   "note": "鸭子遇见死神，一段温柔的告别。",
   "color": "#7a6a4f",
-  "cover": "img/ente.jpg",
+  "book_cover": "img/ente.jpg",
   "prefix": "ente",
   "password_secret": "BOOK_PASSWORD",
   "chapters": []
