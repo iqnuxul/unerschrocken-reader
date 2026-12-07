@@ -9,6 +9,142 @@
   "color": "#2f5f9e",
   "prefix": "petitprince",
   "speak_word": "Le Petit Prince",
-  "chapters": [],
+  "chapters": [
+    {
+      "fr": "Le dessin du serpent boa",
+      "zh": "蟒蛇的画",
+      "page": 1
+    },
+    {
+      "fr": "Dessine-moi un mouton",
+      "zh": "给我画一只羊",
+      "page": 4
+    },
+    {
+      "fr": "D'où viens-tu ?",
+      "zh": "你从哪里来？",
+      "page": 7
+    },
+    {
+      "fr": "L'astéroïde B 612",
+      "zh": "B612号小行星",
+      "page": 9
+    },
+    {
+      "fr": "Le drame des baobabs",
+      "zh": "猴面包树的危险",
+      "page": 13
+    },
+    {
+      "fr": "Les couchers de soleil",
+      "zh": "日落",
+      "page": 17
+    },
+    {
+      "fr": "Les moutons et les fleurs",
+      "zh": "羊与花",
+      "page": 18
+    },
+    {
+      "fr": "La fleur",
+      "zh": "那朵花",
+      "page": 22
+    },
+    {
+      "fr": "Le départ",
+      "zh": "出走",
+      "page": 25
+    },
+    {
+      "fr": "Le roi",
+      "zh": "国王",
+      "page": 27
+    },
+    {
+      "fr": "Le vaniteux",
+      "zh": "爱虚荣的人",
+      "page": 32
+    },
+    {
+      "fr": "Le buveur",
+      "zh": "酒鬼",
+      "page": 34
+    },
+    {
+      "fr": "Le businessman",
+      "zh": "商人",
+      "page": 35
+    },
+    {
+      "fr": "L'allumeur de réverbères",
+      "zh": "点灯人",
+      "page": 39
+    },
+    {
+      "fr": "Le géographe",
+      "zh": "地理学家",
+      "page": 42
+    },
+    {
+      "fr": "La Terre",
+      "zh": "地球",
+      "page": 46
+    },
+    {
+      "fr": "Le serpent",
+      "zh": "蛇",
+      "page": 48
+    },
+    {
+      "fr": "La fleur du désert",
+      "zh": "沙漠里的花",
+      "page": 51
+    },
+    {
+      "fr": "L'écho",
+      "zh": "回声",
+      "page": 52
+    },
+    {
+      "fr": "Le jardin de roses",
+      "zh": "玫瑰园",
+      "page": 53
+    },
+    {
+      "fr": "Le renard",
+      "zh": "狐狸",
+      "page": 54
+    },
+    {
+      "fr": "L'aiguilleur",
+      "zh": "扳道工",
+      "page": 60
+    },
+    {
+      "fr": "Le marchand",
+      "zh": "商贩",
+      "page": 61
+    },
+    {
+      "fr": "Le puits dans le désert",
+      "zh": "寻找水井",
+      "page": 62
+    },
+    {
+      "fr": "Le puits",
+      "zh": "水井",
+      "page": 65
+    },
+    {
+      "fr": "Le retour",
+      "zh": "归去",
+      "page": 69
+    },
+    {
+      "fr": "Six ans déjà",
+      "zh": "六年之后",
+      "page": 75
+    }
+  ],
   "book_cover": "img/petit-prince.jpg"
 }
