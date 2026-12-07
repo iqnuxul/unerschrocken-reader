@@ -62,6 +62,25 @@ const data = [
 - `password_secret` 是密码的 Secret 名。在仓库 **Settings → Secrets and variables → Actions** 里添加同名 Secret。
   现有：`MONEY_PASSWORD`（小狗钱钱）；其他书默认用 `BOOK_PASSWORD`。
 
+## 法语书
+
+和德语书走同一套流程，只有三点不同：
+
+1. `book.json` 里加 `"lang": "fr"`（书架上就会放进「法语区」）。
+2. 章节文件名用 `chapitre5.js`（也可以继续用 `xxx_ch5_data.js`），第一行注释写
+   `// Le Petit Prince — Chapitre 5: 法语标题 (p. 21–24)`。
+3. 数据格式一样，只是第二项写法语原句：
+
+```js
+[11, "J'ai ainsi vécu seul, sans personne avec qui parler véritablement.",
+ "我就这样孤独地生活着，没有一个可以真正说得上话的人。",
+ [["vivre (vécu)", "生活"], ["parler avec qn", "和某人说话"]],
+ "<b>复合过去时</b>：j'ai vécu。"],
+```
+
+生成的精读页会自动换成：法语语音朗读（fr-FR）、「搜索法语或中文」、页脚「法语版」；
+词条里的 `qn` / `qch` 点击时读作 quelqu'un / quelque chose。`book.json` 的 `chapters` 里标题可以写 `"fr"` 也可以写 `"de"`。
+
 ## 本地运行
 
 ```bash

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""德语图书馆生成器。
+"""德语 / 法语图书馆生成器。
 
   python3 src/site.py pages                       重新生成书架 index.html 和各书目录页（不需要密码）
   python3 src/site.py build src/books/momo/kapitel1.js ...
@@ -7,7 +7,7 @@
 
 每本书一个文件夹 src/books/<slug>/：
   book.json     书的信息（见 src/README.md）
-  kapitelN.js 或 <名字>_chN_data.js   第 N 章数据：const PAGE_TITLES = {...}; const data = [...];
+  kapitelN.js / chapitreN.js 或 <名字>_chN_data.js   第 N 章数据：const PAGE_TITLES = {...}; const data = [...];
   （可选）封面图放 img/ 下，在 book.json 的 cover 里写路径
 
 密码：book.json 里 password_secret 写 Secret 名（如 MOMO_PASSWORD）。
@@ -20,7 +20,31 @@ BOOKS = os.path.join(ROOT, "src", "books")
 SALT = "f2b4c6dd6e8a536cea0b8226272fe21b"
 AFDIAN = '<a href="https://afdian.com/a/einwohnervonb612" target="_blank" rel="noopener"'
 esc = html.escape
-CH_RE = r"(?:kapitel|_ch)(\d+)(?:_data)?\.js$"   # kapitel5.js 或 money_ch5_data.js
+CH_RE = r"(?:kapitel|chapitre|_ch)(\d+)(?:_data)?\.js$"   # kapitel5.js、chapitre5.js 或 money_ch5_data.js
+
+# ---------- 法语书（book.json 里 "lang": "fr"）：在德语模板上换掉语音和文字 ----------
+FR_REP = [
+    ('发音由浏览器自带的德语语音合成。', '发音由浏览器自带的法语语音合成。'),
+    ('/^de(-|_|$)/i.test(v.lang)', '/^fr(-|_|$)/i.test(v.lang)'),
+    ('["Natural","Online","Google Deutsch","Katja","Conrad","Anna","Helena","Petra","Markus"]',
+     '["Natural","Online","Google français","Denise","Henri","Amélie","Thomas","Audrey","Aurélie","Marie"]'),
+    ('/de-DE/i.test(v.lang)', '/fr-FR/i.test(v.lang)'),
+    ('u.lang = "de-DE"', 'u.lang = "fr-FR"'),
+    ('没找到德语语音，可能会用默认语音朗读。可以在系统设置里添加德语语音包。',
+     '没找到法语语音，可能会用默认语音朗读。可以在系统设置里添加法语语音包。'),
+    ('const ABBR = [[/\\bjdm\\./g,"jemandem"],[/\\bjdn\\./g,"jemanden"],[/\\bjds\\./g,"jemandes"],[/\\betw\\./g,"etwas"]];',
+     'const ABBR = [[/\\bqqn\\b\\.?/g,"quelqu\'un"],[/\\bqn\\b\\.?/g,"quelqu\'un"],[/\\bqqch\\b\\.?/g,"quelque chose"],[/\\bqch\\b\\.?/g,"quelque chose"]];'),
+    ('.replace(/,\\s*[A-ZÄÖÜa-zäöüß-]+$/u,"")', '.replace(/,\\s*[\\p{L}-]+$/u,"")'),
+    ('placeholder="搜索德语或中文…"', 'placeholder="搜索法语或中文…"'),
+    ('.match(/[\\p{L}ß-]+/gu)', '.match(/[\\p{L}\'’-]+/gu)'),
+]
+
+def lang(b):
+    return b.get("lang", "de")
+
+def orig(c):   # 章节原文标题：法语书可写 "fr"，也兼容 "de"
+    return c.get("fr") or c.get("de", "")
+
 
 # ---------- 读取 ----------
 def load_books():
@@ -59,9 +83,9 @@ def chapter_info(b, n):
     f = data_files(b).get(n)
     title = ""
     if f:
-        m = re.search(r"Kapitel\s*\d+\s*[:：]\s*(.+?)\s*(\(S\.|$)", open(f, encoding="utf-8").readline())
+        m = re.search(r"(?:Kapitel|Chapitre)\s*\d+\s*[:：]\s*(.+?)\s*(\((?:S|p)\.|$)", open(f, encoding="utf-8").readline())
         if m: title = m.group(1)
-    return {"de": title or f"Kapitel {n}", "zh": "", "page": ""}
+    return {"de": title or (f"Chapitre {n}" if lang(b) == "fr" else f"Kapitel {n}"), "zh": "", "page": ""}
 
 def published(b):
     return [n for n in sorted(set(range(1, len(b["chapters"]) + 1)) | set(data_files(b)))
@@ -91,19 +115,20 @@ def build_page(b, n, datafile, out):
     pages = "const PAGES = {\n" + ",\n".join(f"  {k}: {json.dumps(v, ensure_ascii=False)}" for k, v in sorted(titles.items())) + "\n};"
     h = h.replace("const PAGES = {\n};", pages, 1).replace("const S = [\n];", "const S = [\n" + body + "\n];", 1)
     info = chapter_info(b, n)
-    sub = f"{info['label']} · {info['de']}" if info.get("label") else f"第 {n} 章 · {info['de']}"
+    sub = f"{info['label']} · {orig(info)}" if info.get("label") else f"第 {n} 章 · {orig(info)}"
     lt, dk = palette(b)
     avatar = (f'<img class="avatar" src="{b["cover"]}" alt="{esc(b["title"])}" style="width:96px">' if b.get("cover") else "")
     rep = [('<title>Wu Zetian 逐句精读</title>', f'<title>{esc(b["title"])} 逐句精读</title>'),
-           ('"wz-p"+p', f'"{b["prefix"]}-p"+p'), ('speak("Kaiserin")', f'speak({json.dumps(b.get("speak_word", "Guten Tag"))})'),
+           ('"wz-p"+p', f'"{b["prefix"]}-p"+p'), ('speak("Kaiserin")', f'speak({json.dumps(b.get("speak_word", "Bonjour" if lang(b) == "fr" else "Guten Tag"))})'),
            ('<img class="avatar" src="img/wu.png" alt="Wu Zetian" style="width:78px"><div><h1>Wu Zetian</h1>', f'{avatar}<div><h1>{esc(b["title"])}</h1>'),
            ('<div class="sub">Kaiserin · 624–705</div>', f'<div class="sub">{esc(sub)}</div>'),
-           ('内容整理自 Pénélope Bagieu《Unerschrocken》德语版', f'内容节选自 {esc(b["author"])}《{esc(b["title"])}》（{esc(b["zh"])}）德语版'),
+           ('内容整理自 Pénélope Bagieu《Unerschrocken》德语版', f'内容节选自 {esc(b["author"])}《{esc(b["title"])}》（{esc(b["zh"])}）{"法语" if lang(b) == "fr" else "德语"}版'),
            ('"wz_"+k', f'"{chapter_key(b, n)}_"+k'), ('"wz_"+k', f'"{chapter_key(b, n)}_"+k'),
            ('--teal:#b3261e; --teal-soft:#fbe4e1; --red:#c79a1a; --red-soft:#f8efd2;', '--teal:%s; --teal-soft:%s; --red:%s; --red-soft:%s;' % tuple(lt)),
            ('--teal:#f29b94; --teal-soft:#3d2220; --red:#e6c35c; --red-soft:#38301a;', '--teal:%s; --teal-soft:%s; --red:%s; --red-soft:%s;' % tuple(dk)),
            ('--teal:#f29b94; --teal-soft:#3d2220; --red:#e6c35c; --red-soft:#38301a;', '--teal:%s; --teal-soft:%s; --red:%s; --red-soft:%s;' % tuple(dk)),
            ('href="./"', f'href="{index_file(b)}"'), ('href="./"', f'href="{index_file(b)}"')]
+    if lang(b) == "fr": rep += FR_REP
     for o, nw in rep:
         assert o in h, o
         h = h.replace(o, nw, 1)
@@ -213,7 +238,7 @@ a.bk .st{background:var(--c);color:#fff}
 
 WISH = """<section class="wish" id="wish">
 <h2>📮 想读书单 · 投票</h2>
-<p>想和大家一起读哪本德语书或法语书？在下面留言推荐，<b>一条留言写一本书</b>：中文名、德语原名、作者，再写一句推荐理由。<br>
+<p>想和大家一起读哪本德语书或法语书？在下面留言推荐，<b>一条留言写一本书</b>：中文名、德语或法语原名、作者，再写一句推荐理由。<br>
 看到也想读的，就在那条留言上点 <b>👍</b> 投一票。读书会会参考票数来定之后的书单。</p>
 <div class="wish-eg">例：<b>《朗读者》Der Vorleser</b> · Bernhard Schlink —— 篇幅不长，适合中级水平，电影也很好看。</div>
 <div id="wishgc"><p class="wish-off">留言区加载中…（需要通过网址打开页面，留言需用 GitHub 账号登录）</p></div>
@@ -312,8 +337,8 @@ def build_index(b):
     for n in nums:
         c = chapter_info(b, n)
         num = f'<span class="n w">{esc(c["label"])}</span>' if c.get("label") else f'<span class="n">{n}</span>'
-        inner = (f'{num}<span class="t"><b>{esc(c["de"])}</b><i>{esc(c.get("zh", ""))}</i></span>'
-                 + (f'<span class="p">S. {c["page"]}</span>' if c.get("page") else ""))
+        inner = (f'{num}<span class="t"><b>{esc(orig(c))}</b><i>{esc(c.get("zh", ""))}</i></span>'
+                 + (f'<span class="p">{"p." if lang(b) == "fr" else "S."} {c["page"]}</span>' if c.get("page") else ""))
         rows += (f'<a class="ch" href="{chapter_file(b, n)}">{inner}<em>开始读 →</em></a>\n' if n in pub
                  else f'<div class="ch off">{inner}<em>待更新</em></div>\n')
     if not rows:

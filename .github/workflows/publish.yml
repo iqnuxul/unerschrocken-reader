@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       files:
-        description: "要重新生成的章节文件（如 src/books/momo/kapitel1.js），空格分开；留空 = 全部"
+        description: "要重新生成的章节文件（如 src/books/momo/kapitel1.js 或 src/books/petit-prince/chapitre1.js），空格分开；留空 = 全部"
         required: false
 
 permissions:
@@ -38,13 +38,13 @@ jobs:
           BEFORE: ${{ github.event.before }}
           FILES: ${{ github.event.inputs.files }}
         run: |
-          all=$(ls src/books/*/*.js 2>/dev/null | grep -E '(kapitel|_ch)[0-9]+(_data)?\.js$' || true)
+          all=$(ls src/books/*/*.js 2>/dev/null | grep -E '(kapitel|chapitre|_ch)[0-9]+(_data)?\.js$' || true)
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             files="${FILES:-$all}"
           elif git diff --name-only "$BEFORE" HEAD -- src/template.html src/site.py 'src/books/*/book.json' | grep -q . ; then
             files="$all"
           else
-            files=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- 'src/books/*/*.js' | grep -E '(kapitel|_ch)[0-9]+(_data)?\.js$' || true)
+            files=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- 'src/books/*/*.js' | grep -E '(kapitel|chapitre|_ch)[0-9]+(_data)?\.js$' || true)
           fi
           echo "files<<EOF" >> "$GITHUB_OUTPUT"; echo "$files" >> "$GITHUB_OUTPUT"; echo "EOF" >> "$GITHUB_OUTPUT"
           echo "将生成：$files"
