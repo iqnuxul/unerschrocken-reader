@@ -13,8 +13,12 @@
 
 写完后可以再改 `src/books/<代号>/book.json`（中文书名、月份、简介、颜色……），推送后页面自动更新。
 
-**只需要设置一次**：仓库 **Settings → Secrets and variables → Actions → New repository secret**，
-名字 `ANTHROPIC_API_KEY`，值是 Anthropic API 密钥（在 console.anthropic.com 申请，按用量付费）。
+**只需要设置一次**（用你的 Claude 会员，不用另外付费）：
+1. 在自己电脑的终端里运行 `claude setup-token`（需要先装 Claude Code），浏览器里确认后会打印一串令牌，复制下来（有效期一年）。
+2. 仓库 **Settings → Secrets and variables → Actions → New repository secret**，名字 `CLAUDE_CODE_OAUTH_TOKEN`，值粘贴刚才的令牌。
+
+用会员额度跑：一本书要调用很多次，可能会碰到会员的用量上限，这时会自动暂停、等额度恢复后接着写（也会占用你平时用 Claude 的额度）。
+不想占会员额度的话，也可以改用按量付费的 API 密钥：添加 Secret `ANTHROPIC_API_KEY`（console.anthropic.com 申请），并删掉 `CLAUDE_CODE_OAUTH_TOKEN`。
 
 ## 🔑 密码
 
@@ -121,5 +125,5 @@ const data = [
 ```bash
 python3 src/site.py pages                                   # 只更新书架和目录页
 MONEY_PASSWORD=... python3 src/site.py build src/books/money/kapitel3.js
-ANTHROPIC_API_KEY=... python3 src/autonotes.py run         # 本地跑全自动（处理 uploads/ 里的书）
+python3 src/autonotes.py run         # 本地跑全自动（处理 uploads/ 里的书；本机 claude 已登录时设 CLAUDE_CODE_OAUTH_TOKEN 或 ANTHROPIC_API_KEY）
 ```

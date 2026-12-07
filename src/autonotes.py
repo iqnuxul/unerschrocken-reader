@@ -6,7 +6,7 @@
   python3 src/autonotes.py notes SLUG   只给某本书写还没写的章节
 
 支持的格式：.epub（最好）、.pdf（必须是能复制文字的 PDF，扫描版不行）、.txt
-需要：ANTHROPIC_API_KEY。每本书的密码自动生成（书名首字母 + 年月），见 src/site.py。
+需要：CLAUDE_CODE_OAUTH_TOKEN（Claude 会员，claude setup-token 生成）或 ANTHROPIC_API_KEY。每本书的密码自动生成（书名首字母 + 年月），见 src/site.py。
 """
 import concurrent.futures as cf
 import datetime, glob, html, json, os, posixpath, re, subprocess, sys, time, unicodedata, zipfile
@@ -18,7 +18,7 @@ BOOKS = os.path.join(ROOT, "src", "books")
 UPLOADS = os.path.join(ROOT, "uploads")
 MODEL = os.environ.get("NOTES_MODEL", "claude-opus-5-5")
 EFFORT = os.environ.get("NOTES_EFFORT", "medium")
-WORKERS = int(os.environ.get("NOTES_WORKERS", "4"))
+WORKERS = int(os.environ.get("NOTES_WORKERS") or (2 if os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") else 4))
 MAX_MINUTES = float(os.environ.get("NOTES_MAX_MINUTES", "0") or 0)   # 0 = 不限时
 PAGE_CHARS = 1400          # EPUB / TXT 没有页码，按约这么多字符切成一「页」
 START = time.time()
@@ -244,8 +244,51 @@ def client():
     return _client
 
 
+class OutOfTime(Exception):
+    pass
+
+
+def use_subscription():
+    """有 CLAUDE_CODE_OAUTH_TOKEN（Claude 会员令牌）就用会员额度，通过 Claude Code 命令行调用；否则用 API 密钥。"""
+    return bool(os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"))
+
+
+def ask_json_cli(system, user, schema):
+    """用 Claude 会员：claude -p 命令行，关掉所有工具，只要结构化 JSON。"""
+    import tempfile
+    env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
+    cmd = ["claude", "-p", "--output-format", "json", "--json-schema", json.dumps(schema),
+           "--model", MODEL, "--effort", EFFORT, "--system-prompt", system,
+           "--tools", "", "--strict-mcp-config", "--no-session-persistence"]
+    errors = 0
+    while True:
+        with tempfile.TemporaryDirectory() as tmp:        # 空目录里运行，不读仓库里的任何设置
+            r = subprocess.run(cmd, input=user, capture_output=True, text=True, cwd=tmp, env=env, timeout=3600)
+        try:
+            out = json.loads(r.stdout)
+        except ValueError:
+            out = {"is_error": True, "result": (r.stdout + r.stderr)[-500:]}
+        if not out.get("is_error") and out.get("structured_output") is not None:
+            return out["structured_output"]
+        msg = str(out.get("result") or out.get("subtype") or r.stderr)[-500:]
+        if re.search(r"limit|quota|额度|429|overloaded", msg, re.I):
+            # 会员额度用完：等一会儿再试，直到额度恢复或这一轮时间用完（时间到了会自动续跑）
+            log(f"  ⏸ 会员额度暂时用完，15 分钟后再试：{msg[:200]}")
+            for _ in range(15):
+                if out_of_time(): raise OutOfTime()
+                time.sleep(60)
+            continue
+        errors += 1
+        if errors >= 3:
+            raise RuntimeError(f"Claude 命令行出错：{msg}")
+        log(f"  ⚠️ 出错，重试：{msg[:200]}")
+        time.sleep(20 * errors)
+
+
 def ask_json(system, user, schema, max_tokens=32000):
-    """调用 Claude，返回符合 schema 的 JSON。被拒答时服务器自动换模型重试（fallbacks）。"""
+    """调用 Claude，返回符合 schema 的 JSON。API 模式下被拒答时服务器自动换模型重试（fallbacks）。"""
+    if use_subscription():
+        return ask_json_cli(system, user, schema)
     with client().beta.messages.stream(
         model=MODEL,
         max_tokens=max_tokens,
@@ -590,8 +633,11 @@ def notes(slug):
         if out_of_time():
             return False
         log(f"✍️  {b['zh']} 第 {n} 部分：{len(pages)} 页")
-        with cf.ThreadPoolExecutor(WORKERS) as ex:
-            results = list(ex.map(lambda pt: note_page(b, pt[0], pt[1]), pages))
+        try:
+            with cf.ThreadPoolExecutor(WORKERS) as ex:
+                results = list(ex.map(lambda pt: note_page(b, pt[0], pt[1]), pages))
+        except OutOfTime:
+            return False
         cnt = write_chapter(b, n, pages, results)
         ok, name = publish(b, [data_path(b, n)])
         log(f"  ✓ {cnt} 句" + ("，已加密发布" if ok else f"（缺密码：{name}，暂不发布）"))
