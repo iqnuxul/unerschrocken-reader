@@ -1,9 +1,46 @@
 # 图书馆源文件
 
+## 🚀 最省事：上传整本书，全自动
+
+1. 在 GitHub 网页上打开仓库的 `uploads/` 文件夹 → **Add file → Upload files**，把整本书拖进去 → **Commit changes**。
+   - 格式：`.epub`（最好）、`.pdf`（要能复制文字，扫描版不行）、`.txt`；德语、法语都可以。
+   - 文件名就是这本书的代号（网页文件名用它），用英文或拼音，不要空格，如 `etranger.epub`。
+2. GitHub Actions「自动精读笔记」会自动：
+   识别书名、作者、语言 → 找出章节（跳过封面、版权页、目录等，前言后记单独标出）→ 逐页写精读笔记 →
+   每写完一章就加密发布，书架和目录页自动更新。
+3. 在仓库的 **Actions** 页面能看进度；运行摘要里会写出识别到的章节和这本书的**密码**。
+   一本书太长、5 小时跑不完时，会自动接着跑。
+
+写完后可以再改 `src/books/<代号>/book.json`（中文书名、月份、简介、颜色……），推送后页面自动更新。
+
+**只需要设置一次**：仓库 **Settings → Secrets and variables → Actions → New repository secret**，
+名字 `ANTHROPIC_API_KEY`，值是 Anthropic API 密钥（在 console.anthropic.com 申请，按用量付费）。
+
+## 🔑 密码
+
+每本书的页面密码**自动生成 = 书名每个词的首字母 + 年月（YYMM）**，不用设置任何东西：
+
+| 书 | month | 密码 |
+|---|---|---|
+| Le Petit Prince | 2026-12 | `lpp2612` |
+| Ente, Tod und Tulpe | 2026-12 | `etut2612` |
+| Momo（只有一个词时取前 4 个字母） | 2028-09 | `momo2809` |
+
+- 查所有书的密码：`python3 src/site.py passwords`
+- 想给某本书指定密码：在它的 `book.json` 里加 `"password": "你想要的密码"`。
+- 想用不公开的密码：在 `book.json` 里写 `"password_secret": "XXX_PASSWORD"`，再到仓库 Secrets 里添加同名 Secret（小狗钱钱就是这样，用 `MONEY_PASSWORD`）。
+- 改了密码（或改了 month / 书名）后，在 Actions 里手动运行一次「发布图书馆」，重新加密所有页面。
+- 注意：仓库是公开的，规则写在这里，知道规则的人能猜出密码；章节数据文件本身也在仓库里公开。密码只是挡一下网页。
+
+---
+
+以下是手动加章节、手动建书的说明（全自动流程生成的也是同样的文件）。
+
 ```
 src/
 ├── site.py          生成器：书架、目录页、章节精读页
 ├── template.html    精读页模板（句子数据已清空）
+├── autonotes.py     全自动：拆书、识别章节、调用 Claude 写精读笔记
 └── books/
     └── <书的文件夹>/
         ├── book.json             书的信息
@@ -46,7 +83,6 @@ const data = [
   "book_cover": "img/momo.jpg",
   "cover": "img/momo-avatar.png",
   "prefix": "momo",
-  "password_secret": "BOOK_PASSWORD",
   "speak_word": "Momo",
   "chapters": [
     {"de": "Kapitel 1 德语标题", "zh": "中文标题", "page": 7}
@@ -59,8 +95,7 @@ const data = [
   书架和目录页优先用 `book_cover`，没有就用 `cover`；两个都没有，会自动用 `color` 做纯色封面。
 - `prefix` 决定页面文件名：目录 `momo-index.html`，章节 `momo1.html`、`momo2.html`…
 - `chapters` 可以先写空列表 `[]`，有数据的章节会自动出现在目录里。
-- `password_secret` 是密码的 Secret 名。在仓库 **Settings → Secrets and variables → Actions** 里添加同名 Secret。
-  现有：`MONEY_PASSWORD`（小狗钱钱）；其他书默认用 `BOOK_PASSWORD`。
+- 密码见上面「🔑 密码」，默认自动生成。
 
 ## 法语书
 
@@ -86,4 +121,5 @@ const data = [
 ```bash
 python3 src/site.py pages                                   # 只更新书架和目录页
 MONEY_PASSWORD=... python3 src/site.py build src/books/money/kapitel3.js
+ANTHROPIC_API_KEY=... python3 src/autonotes.py run         # 本地跑全自动（处理 uploads/ 里的书）
 ```

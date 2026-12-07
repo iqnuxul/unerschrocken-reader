@@ -8,6 +8,5 @@
   "color": "#4a4a4a",
   "book_cover": "img/deutsche-mutter.jpg",
   "prefix": "deutsche-mutter",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

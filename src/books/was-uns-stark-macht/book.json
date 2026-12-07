@@ -8,6 +8,5 @@
   "color": "#9c6b3e",
   "book_cover": "img/was-uns-stark-macht.jpg",
   "prefix": "was-uns-stark-macht",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

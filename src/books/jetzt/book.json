@@ -8,6 +8,5 @@
   "color": "#3b6ea8",
   "book_cover": "img/jetzt.jpg",
   "prefix": "jetzt",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

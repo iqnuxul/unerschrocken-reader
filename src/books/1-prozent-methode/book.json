@@ -8,6 +8,5 @@
   "color": "#2e86ab",
   "book_cover": "img/1-prozent-methode.jpg",
   "prefix": "1-prozent-methode",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

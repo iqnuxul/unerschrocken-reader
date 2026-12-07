@@ -10,8 +10,9 @@
   kapitelN.js / chapitreN.js 或 <名字>_chN_data.js   第 N 章数据：const PAGE_TITLES = {...}; const data = [...];
   （可选）封面图放 img/ 下，在 book.json 的 cover 里写路径
 
-密码：每本书一个。book.json 里 password_secret 写 Secret 名；不写就默认用 <PREFIX 大写>_PASSWORD（如 MOMO_PASSWORD）。
-在 GitHub Actions 里从仓库 Secrets 读取；本地运行时用同名环境变量。
+密码：每本书一个，默认自动生成 = 书名首字母 + 年月（Le Petit Prince、2026-12 → lpp2612）。
+想自己定：book.json 里写 "password": "..."；或写 "password_secret": "Secret 名"，从仓库 Secrets 读。
+  python3 src/site.py passwords   列出每本书的密码
 """
 import html, json, os, re, subprocess, sys, tempfile, glob
 
@@ -134,9 +135,27 @@ def build_page(b, n, datafile, out):
         h = h.replace(o, nw, 1)
     open(out, "w", encoding="utf-8").write(h)
 
-def password_secret(b):
-    """每本书一个密码：book.json 里写了 password_secret 就用它，没写就用 <PREFIX>_PASSWORD。"""
-    return b.get("password_secret") or re.sub(r"[^A-Z0-9]", "_", b["prefix"].upper()) + "_PASSWORD"
+def auto_password(b):
+    """自动密码 = 书名每个词的首字母 + 年月（YYMM）。如 Le Petit Prince、2026-12 → lpp2612。
+    书名只有一个词时用前 4 个字母（Momo、2028-09 → momo2809）。"""
+    import unicodedata
+    t = unicodedata.normalize("NFKD", b["title"]).encode("ascii", "ignore").decode().lower()
+    words = re.findall(r"[a-z0-9]+", t)
+    ini = "".join(w[0] for w in words)
+    if len(ini) < 3: ini = "".join(words)[:4]
+    m = b.get("month", "")
+    return ini + (m[2:4] + m[5:7] if len(m) >= 7 else "")
+
+def password(b, sec=None):
+    """每本书的密码。优先级：book.json 的 "password"（直接写明文）> "password_secret"（从仓库 Secret 读）> 自动密码。
+    返回 (密码或 None, 说明)。"""
+    if b.get("password"):
+        return b["password"], "book.json 里写的"
+    if b.get("password_secret"):
+        name = b["password_secret"]
+        sec = secrets() if sec is None else sec
+        return sec.get(name) or os.environ.get(name), f"Secret {name}"
+    return auto_password(b), "自动"
 
 def secrets():
     s = {}
@@ -153,11 +172,10 @@ def build(files):
         if not m or not os.path.exists(f) or m.group(1) not in books:
             print(f"跳过 {f}"); continue
         b, n = books[m.group(1)], int(m.group(2))
-        name = password_secret(b)
-        pw = sec.get(name) or os.environ.get(name)
+        pw, how = password(b, sec)
         if not pw:
             # 一本书缺密码不影响其他书：跳过它，在 Actions 页面上标黄提醒
-            print(f"::warning::{b['zh']} 第 {n} 章没有发布：缺少密码 Secret {name}。"
+            print(f"::warning::{b['zh']} 第 {n} 章没有发布：缺少密码（{how}）。"
                   f"请在仓库 Settings → Secrets and variables → Actions 里添加，再手动运行一次「发布图书馆」")
             continue
         with tempfile.TemporaryDirectory() as tmp:
@@ -368,4 +386,9 @@ def pages():
 if __name__ == "__main__":
     if len(sys.argv) >= 2 and sys.argv[1] == "pages": pages()
     elif len(sys.argv) >= 3 and sys.argv[1] == "build": build(sys.argv[2:])
+    elif len(sys.argv) >= 2 and sys.argv[1] == "passwords":
+        for b in load_books():
+            if b.get("link"): continue
+            pw, how = password(b)
+            print(f"{b.get('month', ''):8} {b['zh']}《{b['title']}》  {pw or '（缺 ' + how + '）'}  [{how}]")
     else: print(__doc__)

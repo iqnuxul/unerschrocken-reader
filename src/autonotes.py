@@ -6,7 +6,7 @@
   python3 src/autonotes.py notes SLUG   只给某本书写还没写的章节
 
 支持的格式：.epub（最好）、.pdf（必须是能复制文字的 PDF，扫描版不行）、.txt
-需要：ANTHROPIC_API_KEY；每本书的密码 Secret（默认 <文件名大写>_PASSWORD，见 src/README.md）
+需要：ANTHROPIC_API_KEY。每本书的密码自动生成（书名首字母 + 年月），见 src/site.py。
 """
 import concurrent.futures as cf
 import datetime, glob, html, json, os, posixpath, re, subprocess, sys, time, unicodedata, zipfile
@@ -155,6 +155,27 @@ def read_epub(path):
     return {"meta": meta, "sections": sections, "has_toc": bool(toc), "paged": False, "cover": cover}
 
 
+def pdf_page_text(t):
+    lines = [l.strip() for l in t.replace("\r", "").split("\n")]
+    # 去掉页首页尾单独的页码（12、- 12 -、xii）
+    num = re.compile(r"^[-–—\s]*([0-9]{1,4}|[ivxlcdm]{1,6})[-–—\s]*$", re.I)
+    while lines and (not lines[0] or num.match(lines[0])): lines.pop(0)
+    while lines and (not lines[-1] or num.match(lines[-1])): lines.pop()
+    out = ""
+    for l in lines:
+        if not l:
+            out += "\n\n"; continue
+        if not out or out.endswith("\n"):
+            out += l
+        elif out.endswith("-") and re.match(r"[a-zäöüßàâçéèêëîïôûùÿœæ]", l):
+            out = out[:-1] + l                                   # 行尾连字符
+        elif len(out.rsplit("\n", 1)[-1]) < 50 and not re.search(r"[.!?:,;»\"”…]$", out):
+            out += "\n\n" + l                                   # 短行（章节标题）单独成段
+        else:
+            out += " " + l                                       # 段内换行
+    return clean(out)
+
+
 def read_pdf(path):
     from pypdf import PdfReader
     r = PdfReader(path)
@@ -170,10 +191,7 @@ def read_pdf(path):
     for i, pg in enumerate(r.pages):
         lab = labels[i] if i < len(labels) else ""
         num = int(lab) if lab.isdigit() else i + 1
-        t = pg.extract_text() or ""
-        t = re.sub(r"-\n(?=[a-zäöüßàâçéèêëîïôûùüÿœæ])", "", t)            # 行尾连字符
-        t = re.sub(r"(?<![.!?:»\"”…])\n(?!\n)", " ", t)                     # 段内换行
-        pages.append({"page": num, "text": clean(t)})
+        pages.append({"page": num, "text": pdf_page_text(pg.extract_text() or "")})
     if sum(len(p["text"]) for p in pages) < 200 * max(1, len(pages) // 10):
         sys.exit("这个 PDF 几乎没有可提取的文字（可能是扫描版）。请换成 EPUB，或能复制文字的 PDF。")
     # 句子跨页：把上一页末尾没说完的半句挪到下一页开头
@@ -336,7 +354,7 @@ def page_system(lang):
     return f"""你在为一个中文读书会制作{s['name']}原著的「逐句精读」笔记，读者大约是 B1 水平的中国学习者。
 
 给你一页原文。请把这一页**完整**地切成句子，一句都不要漏，也不要改写原文：
-- text：原句，逐字照抄（保留标点、引号；只去掉页眉、页码、脚注编号这类不属于正文的东西）。很长的句子可以在分号或冒号处拆开。
+- text：原句，逐字照抄（保留标点、引号；只去掉章节标题、页眉、页码、脚注编号这类不属于正文的东西）。很长的句子可以在分号或冒号处拆开。
 - zh：自然、准确的中文翻译。
 - vocab：这句里值得学的 1–4 个词或搭配（太基础的词不要），每条 word + gloss（简短中文释义）。
   {s['noun']}
@@ -357,8 +375,12 @@ def slugify(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:40].strip("-")
 
 
-def secret_name(prefix):
-    return re.sub(r"[^A-Z0-9]", "_", prefix.upper()) + "_PASSWORD"
+def sitegen():
+    """载入 src/site.py（文件名和标准库 site 重名，所以按路径载入）。"""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("sitegen", os.path.join(ROOT, "src", "site.py"))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
 
 
 def ingest(path):
@@ -422,10 +444,16 @@ def ingest(path):
     # ---- 文件夹名 / 页面前缀：优先用上传的文件名，方便提前设好密码
     existing = {os.path.basename(os.path.dirname(f)) for f in glob.glob(os.path.join(BOOKS, "*", "book.json"))}
     slug = slugify(stem) or slugify(info["title"]) or "book"
-    base, k = slug, 2
-    while slug in existing:
-        slug = f"{base}-{k}"; k += 1
-    prefix = re.sub(r"[^a-z0-9]", "", slug)[:20] or "book"
+    old = {}
+    # 书架上已经有这本书的占位（同名文件夹、还没有任何章节）：沿用它的月份、中文名、封面等
+    if slug in existing and not glob.glob(os.path.join(BOOKS, slug, "*.js")) \
+            and not os.path.exists(os.path.join(BOOKS, slug, "source.json")):
+        old = json.load(open(os.path.join(BOOKS, slug, "book.json"), encoding="utf-8"))
+    else:
+        base, k = slug, 2
+        while slug in existing:
+            slug = f"{base}-{k}"; k += 1
+    prefix = old.get("prefix") or re.sub(r"[^a-z0-9]", "", slug)[:20] or "book"
     d = os.path.join(BOOKS, slug)
     os.makedirs(d, exist_ok=True)
 
@@ -445,8 +473,10 @@ def ingest(path):
     b = {"lang": info["lang"], "month": datetime.date.today().strftime("%Y-%m"),
          "zh": info["zh"], "title": info["title"], "author": info["author"], "tag": info["tag"], "note": info["note"],
          "color": COLORS[sum(map(ord, slug)) % len(COLORS)], "prefix": prefix,
-         "password_secret": secret_name(prefix), "speak_word": info["title"], "chapters": chapters}
-    if book.get("cover"):
+         "speak_word": info["title"], "chapters": chapters}
+    for k in ("month", "zh", "tag", "note", "color", "book_cover", "cover", "speak_word", "password", "password_secret", "palette", "legacy"):
+        if old.get(k): b[k] = old[k]
+    if book.get("cover") and not b.get("book_cover"):
         data, cext = book["cover"]
         rel = f"img/{slug}{cext if cext in ('.jpg', '.jpeg', '.png', '.webp', '.gif') else '.jpg'}"
         open(os.path.join(ROOT, rel), "wb").write(data)
@@ -458,7 +488,7 @@ def ingest(path):
             f"- 语言：{'法语' if b['lang'] == 'fr' else '德语'}，文件夹 `src/books/{slug}/`\n"
             f"- 识别出 {len(chapters)} 个部分、约 {npages} 页：" +
             "、".join((c.get("label") or f"第{i}章") + f" {c[b['lang']]}" for i, c in enumerate(chapters, 1)) + "\n"
-            f"- 密码 Secret：**`{b['password_secret']}`**")
+            f"- 页面密码：**`{sitegen().password(b)[0]}`**（书名首字母 + 年月；要改就在 book.json 里加 \"password\"）")
     return slug
 
 
@@ -530,17 +560,13 @@ def commit(msg):
 
 
 def password_ok(b):
-    name = b.get("password_secret") or secret_name(b["prefix"])
-    try:
-        sec = json.loads(os.environ.get("SECRETS_JSON") or "{}")
-    except ValueError:
-        sec = {}
-    return bool(sec.get(name) or os.environ.get(name)), name
+    pw, how = sitegen().password(b)
+    return bool(pw), how
 
 
 def publish(b, files):
     ok, name = password_ok(b)
-    if ok:
+    if ok and files:
         subprocess.run([sys.executable, os.path.join(ROOT, "src", "site.py"), "build", *files], cwd=ROOT, check=True)
     subprocess.run([sys.executable, os.path.join(ROOT, "src", "site.py"), "pages"], cwd=ROOT, check=True)
     return ok, name
@@ -568,13 +594,12 @@ def notes(slug):
             results = list(ex.map(lambda pt: note_page(b, pt[0], pt[1]), pages))
         cnt = write_chapter(b, n, pages, results)
         ok, name = publish(b, [data_path(b, n)])
-        log(f"  ✓ {cnt} 句" + ("，已加密发布" if ok else f"（还没有密码 {name}，暂不发布）"))
+        log(f"  ✓ {cnt} 句" + ("，已加密发布" if ok else f"（缺密码：{name}，暂不发布）"))
         commit(f"自动精读：{b['zh']} 第 {n} 部分（{cnt} 句）")
     os.remove(src_path)          # 原文已经全部变成精读数据，删掉拆书时的中间文件
     ok, name = password_ok(b)
     summary(f"✅ **{b['zh']}** 全部写完。" + ("" if ok else
-            f"\n\n⚠️ 还没有设置密码 Secret **`{name}`**，章节页面还没发布。"
-            f"去 Settings → Secrets and variables → Actions 添加 `{name}`，然后在 Actions 里手动运行一次「发布图书馆」。"))
+            f"\n\n⚠️ 缺密码（{name}），章节页面还没发布。"))
     commit(f"自动精读：{b['zh']} 完成")
     return True
 
@@ -587,7 +612,7 @@ def run():
             continue
         slug = ingest(p)
         os.remove(p)             # 上传的原书拆完就删掉，只留拆好的文本（写完笔记后也会删）
-        publish(load_book(slug), [])
+        publish(load_book(slug), [])     # 先在书架上点亮这本书（显示「即将开始」）
         commit(f"自动拆书：{f} → src/books/{slug}")
     pending = [os.path.basename(os.path.dirname(p)) for p in sorted(glob.glob(os.path.join(BOOKS, "*", "source.json")))]
     left = [s for s in pending if not notes(s)]

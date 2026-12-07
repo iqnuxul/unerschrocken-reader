@@ -8,6 +8,5 @@
   "color": "#2b3350",
   "book_cover": "img/save-me.jpg",
   "prefix": "save-me",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

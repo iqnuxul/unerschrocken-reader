@@ -8,6 +8,5 @@
   "color": "#c26a1b",
   "book_cover": "img/momo.jpg",
   "prefix": "momo",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

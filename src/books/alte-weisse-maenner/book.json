@@ -8,6 +8,5 @@
   "color": "#4f7f6a",
   "book_cover": "img/alte-weisse-maenner.jpg",
   "prefix": "alte-weisse-maenner",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

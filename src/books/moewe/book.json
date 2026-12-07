@@ -8,6 +8,5 @@
   "color": "#c4566e",
   "book_cover": "img/moewe.jpg",
   "prefix": "moewe",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

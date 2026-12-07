@@ -8,6 +8,5 @@
   "color": "#c0392b",
   "book_cover": "img/kleinste-wirklichkeit.jpg",
   "prefix": "kleinste-wirklichkeit",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

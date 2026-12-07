@@ -8,6 +8,5 @@
   "color": "#6d8b3a",
   "book_cover": "img/psychologie-der-frau.jpg",
   "prefix": "psychologie-der-frau",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

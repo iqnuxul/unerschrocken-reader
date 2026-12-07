@@ -8,7 +8,6 @@
   "note": "准备中，敬请期待。",
   "color": "#2f5f9e",
   "prefix": "petitprince",
-  "password_secret": "BOOK_PASSWORD",
   "speak_word": "Le Petit Prince",
   "chapters": [],
   "book_cover": "img/petit-prince.jpg"

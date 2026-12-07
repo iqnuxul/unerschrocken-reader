@@ -8,6 +8,5 @@
   "color": "#5f7f86",
   "book_cover": "img/formen-des-vergessens.jpg",
   "prefix": "formen-des-vergessens",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

@@ -8,6 +8,5 @@
   "color": "#d35400",
   "book_cover": "img/unten-rum-frei.jpg",
   "prefix": "unten-rum-frei",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

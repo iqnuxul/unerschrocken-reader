@@ -8,6 +8,5 @@
   "color": "#b8452b",
   "book_cover": "img/im-krieg.jpg",
   "prefix": "im-krieg",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

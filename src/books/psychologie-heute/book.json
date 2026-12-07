@@ -8,6 +8,5 @@
   "color": "#c23b5a",
   "book_cover": "img/psychologie-heute.jpg",
   "prefix": "psychologie-heute",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

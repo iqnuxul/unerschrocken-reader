@@ -8,6 +8,5 @@
   "color": "#c2432f",
   "book_cover": "img/mach-was-du-willst.jpg",
   "prefix": "mach-was-du-willst",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

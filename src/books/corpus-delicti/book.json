@@ -8,6 +8,5 @@
   "color": "#a0466e",
   "book_cover": "img/corpus-delicti.jpg",
   "prefix": "corpus-delicti",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

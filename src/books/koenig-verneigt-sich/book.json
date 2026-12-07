@@ -8,6 +8,5 @@
   "color": "#3f7d5a",
   "book_cover": "img/koenig-verneigt-sich.jpg",
   "prefix": "koenig-verneigt-sich",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

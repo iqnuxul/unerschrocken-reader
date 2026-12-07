@@ -8,6 +8,5 @@
   "color": "#7a6a4f",
   "book_cover": "img/ente.jpg",
   "prefix": "ente",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }

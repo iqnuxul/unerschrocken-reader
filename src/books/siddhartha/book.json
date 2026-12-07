@@ -8,6 +8,5 @@
   "color": "#8a7444",
   "book_cover": "img/siddhartha.jpg",
   "prefix": "siddhartha",
-  "password_secret": "BOOK_PASSWORD",
   "chapters": []
 }
