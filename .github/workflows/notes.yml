@@ -38,7 +38,10 @@ jobs:
       - name: 安装
         run: |
           pip install "anthropic>=2.17" pypdf
-          npm install -g @anthropic-ai/claude-code
+          npm install -g @anthropic-ai/claude-code@latest
+          # 运行环境里可能自带旧版 claude：把刚装的新版放到最前面
+          echo "$(npm prefix -g)/bin" >> "$GITHUB_PATH"
+          "$(npm prefix -g)/bin/claude" --version
 
       - name: 拆书并写笔记
         env:
@@ -50,6 +53,7 @@ jobs:
           if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ] && [ -z "$ANTHROPIC_API_KEY" ]; then
             echo "::error::缺少 Claude 令牌：在自己电脑上运行 claude setup-token，把得到的令牌添加为 Secret CLAUDE_CODE_OAUTH_TOKEN（Settings → Secrets and variables → Actions）"; exit 1
           fi
+          echo "使用 $(command -v claude)：$(claude --version)"
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
           python3 src/autonotes.py run
