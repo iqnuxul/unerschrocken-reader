@@ -257,6 +257,8 @@ def ask_json_cli(system, user, schema):
     """用 Claude 会员：claude -p 命令行，关掉所有工具，只要结构化 JSON。"""
     import tempfile
     env = {k: v for k, v in os.environ.items() if k not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")}
+    # 令牌很长，终端里会折行，复制时常常带进换行和空格：全部去掉
+    env["CLAUDE_CODE_OAUTH_TOKEN"] = re.sub(r"\s+", "", env.get("CLAUDE_CODE_OAUTH_TOKEN", ""))
     cmd = ["claude", "-p", "--output-format", "json", "--json-schema", json.dumps(schema),
            "--model", MODEL, "--effort", EFFORT, "--system-prompt", system,
            "--tools", "", "--strict-mcp-config", "--no-session-persistence"]
@@ -486,7 +488,13 @@ def ingest(path):
 
     # ---- 文件夹名 / 页面前缀：优先用上传的文件名，方便提前设好密码
     existing = {os.path.basename(os.path.dirname(f)) for f in glob.glob(os.path.join(BOOKS, "*", "book.json"))}
-    slug = slugify(stem) or slugify(info["title"]) or "book"
+    slug = slugify(stem) if len(stem) <= 30 and " -- " not in stem else ""
+    slug = slug or slugify(info["title"]) or "book"
+    # 书架上已有同名的书（占位、还没章节）：补进那一本，不新建
+    for f in glob.glob(os.path.join(BOOKS, "*", "book.json")):
+        ob = json.load(open(f, encoding="utf-8"))
+        if slugify(ob.get("title", "")) == slugify(info["title"]):
+            slug = os.path.basename(os.path.dirname(f)); break
     old = {}
     # 书架上已经有这本书的占位（同名文件夹、还没有任何章节）：沿用它的月份、中文名、封面等
     if slug in existing and not glob.glob(os.path.join(BOOKS, slug, "*.js")) \
