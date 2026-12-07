@@ -1,0 +1,58 @@
+name: 自动精读笔记
+
+# 把整本书（.epub / .pdf / .txt）放进 uploads/ 推送，就会：拆书 → 识别章节 → 逐页写精读笔记 → 每章写完就加密发布
+on:
+  push:
+    branches: [main]
+    paths:
+      - "uploads/**.epub"
+      - "uploads/**.pdf"
+      - "uploads/**.txt"
+  workflow_dispatch:   # 手动运行 = 接着写所有没写完的书
+
+permissions:
+  contents: write
+  actions: write       # 一次跑不完时，自动再启动下一轮
+
+concurrency:
+  group: publish-library   # 和「发布图书馆」排队，避免同时提交
+  cancel-in-progress: false
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 安装
+        run: pip install "anthropic>=2.17" pypdf
+
+      - name: 拆书并写笔记
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SECRETS_JSON: ${{ toJSON(secrets) }}
+          NOTES_MAX_MINUTES: "300"     # 5 小时后停下，留时间提交；剩下的自动续跑
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::缺少 ANTHROPIC_API_KEY：请在 Settings → Secrets and variables → Actions 里添加"; exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          python3 src/autonotes.py run
+
+      - name: 没写完就自动续跑
+        if: success() && hashFiles('.autonotes-continue') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run notes.yml --ref main

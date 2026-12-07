@@ -10,7 +10,7 @@
   kapitelN.js / chapitreN.js 或 <名字>_chN_data.js   第 N 章数据：const PAGE_TITLES = {...}; const data = [...];
   （可选）封面图放 img/ 下，在 book.json 的 cover 里写路径
 
-密码：book.json 里 password_secret 写 Secret 名（如 MOMO_PASSWORD）。
+密码：每本书一个。book.json 里 password_secret 写 Secret 名；不写就默认用 <PREFIX 大写>_PASSWORD（如 MOMO_PASSWORD）。
 在 GitHub Actions 里从仓库 Secrets 读取；本地运行时用同名环境变量。
 """
 import html, json, os, re, subprocess, sys, tempfile, glob
@@ -134,6 +134,10 @@ def build_page(b, n, datafile, out):
         h = h.replace(o, nw, 1)
     open(out, "w", encoding="utf-8").write(h)
 
+def password_secret(b):
+    """每本书一个密码：book.json 里写了 password_secret 就用它，没写就用 <PREFIX>_PASSWORD。"""
+    return b.get("password_secret") or re.sub(r"[^A-Z0-9]", "_", b["prefix"].upper()) + "_PASSWORD"
+
 def secrets():
     s = {}
     try: s = json.loads(os.environ.get("SECRETS_JSON") or "{}")
@@ -149,10 +153,13 @@ def build(files):
         if not m or not os.path.exists(f) or m.group(1) not in books:
             print(f"跳过 {f}"); continue
         b, n = books[m.group(1)], int(m.group(2))
-        name = b.get("password_secret", "BOOK_PASSWORD")
+        name = password_secret(b)
         pw = sec.get(name) or os.environ.get(name)
         if not pw:
-            sys.exit(f"缺少密码 {name}：请在仓库 Settings → Secrets and variables → Actions 里添加")
+            # 一本书缺密码不影响其他书：跳过它，在 Actions 页面上标黄提醒
+            print(f"::warning::{b['zh']} 第 {n} 章没有发布：缺少密码 Secret {name}。"
+                  f"请在仓库 Settings → Secrets and variables → Actions 里添加，再手动运行一次「发布图书馆」")
+            continue
         with tempfile.TemporaryDirectory() as tmp:
             plain = os.path.join(tmp, chapter_file(b, n))
             build_page(b, n, f, plain)
