@@ -189,7 +189,22 @@ a.bk{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--c);transition:transf
 .bk p{margin:6px 0 6px;font-size:13px;line-height:1.45}
 .st{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;background:#f1eee9;color:var(--muted)}
 a.bk .st{background:var(--c);color:#fff}
-.wish{margin:46px auto 0;max-width:760px;text-align:left;border:2px solid var(--ink);border-radius:18px;padding:22px 22px 10px;box-shadow:5px 5px 0 #d2691e;background:#fffaf3}
+.binder{margin-top:8px;text-align:left}
+.tabs{display:flex;gap:6px;padding:0 18px;position:relative;z-index:1;flex-wrap:wrap}
+.tabs a{position:relative;top:2px;display:inline-block;padding:9px 20px 8px;border:2px solid var(--ink);border-bottom:0;border-radius:14px 14px 0 0;background:#f4f0e8;color:var(--muted);text-decoration:none;font-weight:700;font-size:16px}
+#t-de{background:#c9e2d3;color:#1f4d38}#t-fr{background:#cddbef;color:#1f3a63}#t-wish{background:#f6d6bd;color:#7a3c12}
+#t-de:hover{background:#a9d1b9}#t-fr:hover{background:#b0c8ea}#t-wish:hover{background:#f1bf98}
+.tabs a[aria-selected="true"]{background:#fff!important;color:var(--ink)!important;top:2px;padding-bottom:10px;box-shadow:0 -3px 0 var(--tc) inset}
+.panel{border:2px solid var(--ink);border-radius:0 18px 18px 18px;padding:26px 22px 22px;background:#fff;box-shadow:6px 6px 0 #e9e3d8;
+  background-image:radial-gradient(circle at 10px 50%,#fff 5px,transparent 6px);}
+.panel[hidden]{display:none}
+.panel .ph-h{text-align:center;margin-bottom:6px}
+.panel .ph-h h2{font-family:"Songti SC","Noto Serif CJK SC",Georgia,serif;font-size:clamp(26px,5vw,36px);margin:0;letter-spacing:.04em}
+.panel .ph-h .de{font-size:19px}
+.panel .year:first-of-type{margin-top:18px}
+@media(max-width:520px){.tabs{padding:0 6px;gap:4px}.tabs a{padding:8px 12px 7px;font-size:14.5px}.panel{padding:20px 14px 16px}}
+.wish{margin:0 auto;max-width:760px;text-align:left;border:2px solid var(--ink);border-radius:18px;padding:22px 22px 10px;box-shadow:5px 5px 0 #d2691e;background:#fffaf3}
+.panel .wish{border:0;box-shadow:none;background:none;padding:0}
 .wish h2{margin:0 0 8px;font-size:24px}
 .wish p{margin:0 0 10px;font-size:15px;line-height:1.65}
 .wish-eg{font-size:13.5px;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-bottom:14px}
@@ -198,7 +213,7 @@ a.bk .st{background:var(--c);color:#fff}
 
 WISH = """<section class="wish" id="wish">
 <h2>📮 想读书单 · 投票</h2>
-<p>想和大家一起读哪本德语书？在下面留言推荐，<b>一条留言写一本书</b>：中文名、德语原名、作者，再写一句推荐理由。<br>
+<p>想和大家一起读哪本德语书或法语书？在下面留言推荐，<b>一条留言写一本书</b>：中文名、德语原名、作者，再写一句推荐理由。<br>
 看到也想读的，就在那条留言上点 <b>👍</b> 投一票。读书会会参考票数来定之后的书单。</p>
 <div class="wish-eg">例：<b>《朗读者》Der Vorleser</b> · Bernhard Schlink —— 篇幅不长，适合中级水平，电影也很好看。</div>
 <div id="wishgc"><p class="wish-off">留言区加载中…（需要通过网址打开页面，留言需用 GitHub 账号登录）</p></div>
@@ -218,17 +233,17 @@ WISH = """<section class="wish" id="wish">
 </script>
 """
 
-def build_shelf(books):
+LANGS = [("de", "德语区", "德语线上图书馆", "Deutsche Bibliothek", "#2a7a5a"),
+         ("fr", "法语区", "法语线上图书馆", "Bibliothèque française", "#2f5f9e")]
+
+def shelf_html(books):
     years = {}
     for b in books:
         years.setdefault(b.get("month", "")[:4], []).append(b)
-    out = HEAD.format(title="德语线上图书馆", css=SHELF_CSS)
-    out += ('<h1>德语线上图书馆</h1>\n<div class="de">Deutsche Bibliothek</div>\n'
-            '<div class="sub">读书会书单 · 逐句精读：点单词发音，中文可遮住自测，每页可留言讨论</div>\n'
-            f'<p class="credit">♥ 为爱发电：{AFDIAN}>小怪</a> · <a href="#wish">📮 推荐想读的书</a></p>\n')
+    out = ""
     for y, bs in years.items():
         months = [int(b["month"][5:7]) for b in bs]
-        out += f'<div class="year"><b>{y}</b><span>{min(months)}–{max(months)} 月</span></div>\n<div class="shelf">\n'
+        out += f'<div class="year"><b>{y}</b><span>{(str(min(months)) + "–" + str(max(months))) if min(months) != max(months) else min(months)} 月</span></div>\n<div class="shelf">\n'
         for b in bs:
             link = b.get("link")
             if not link and published(b): link = index_file(b)
@@ -241,7 +256,38 @@ def build_shelf(books):
                     f'<div class="a">{esc(b["author"])}' + (f'<em>{esc(b["tag"])}</em>' if b.get("tag") else "") + '</div>'
                     f'<p>{esc(b.get("note", ""))}</p><span class="st">{esc(status)}</span></div></{tag}>\n')
         out += "</div>\n"
-    out += WISH
+    return out
+
+TABS_JS = """<script>
+(function(){
+  var ids=["de","fr","wish"];
+  function show(id){
+    if(ids.indexOf(id)<0) id="de";
+    ids.forEach(function(k){
+      var p=document.getElementById("p-"+k), t=document.getElementById("t-"+k);
+      p.hidden = k!==id; t.setAttribute("aria-selected", String(k===id));
+    });
+  }
+  window.addEventListener("hashchange", function(){ show(location.hash.slice(1)); });
+  show(location.hash.slice(1));
+})();
+</script>
+"""
+
+def build_shelf(books):
+    out = HEAD.format(title="线上图书馆", css=SHELF_CSS)
+    out += f'<p class="credit" style="margin:0 0 22px">♥ 为爱发电：{AFDIAN}>小怪</a></p>\n'
+    tabs = "".join(f'<a id="t-{k}" href="#{k}" role="tab" style="--tc:{c}">{esc(label)}</a>' for k, label, _, _, c in LANGS)
+    tabs += '<a id="t-wish" href="#wish" role="tab" style="--tc:#d2691e">我要推荐</a>'
+    out += f'<div class="binder">\n<nav class="tabs" role="tablist">{tabs}</nav>\n'
+    for k, label, h, sub, c in LANGS:
+        bs = [b for b in books if b.get("lang", "de") == k]
+        out += (f'<section class="panel" id="p-{k}" role="tabpanel">\n<div class="ph-h"><h2>{esc(h)}</h2><div class="de">{esc(sub)}</div>'
+                f'<div class="sub" style="margin-bottom:6px">读书会书单 · 逐句精读：点单词发音，中文可遮住自测，每页可留言讨论</div></div>\n')
+        out += shelf_html(bs) if bs else '<p class="soon" style="text-align:center">书单准备中</p>\n'
+        out += '</section>\n'
+    out += '<section class="panel" id="p-wish" role="tabpanel">\n' + WISH.replace('<section class="wish" id="wish">', '<div class="wish">').replace('</section>\n<script>', '</div>\n<script>', 1) + '</section>\n'
+    out += '</div>\n' + TABS_JS
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(out + FOOT)
 
 INDEX_CSS = """

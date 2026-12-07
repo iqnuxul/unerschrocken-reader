@@ -1,0 +1,15 @@
+{
+  "lang": "fr",
+  "month": "2026-12",
+  "zh": "小王子",
+  "title": "Le Petit Prince",
+  "author": "Antoine de Saint-Exupéry",
+  "tag": "童话",
+  "note": "准备中，敬请期待。",
+  "color": "#2f5f9e",
+  "prefix": "petitprince",
+  "password_secret": "BOOK_PASSWORD",
+  "speak_word": "Le Petit Prince",
+  "chapters": [],
+  "book_cover": "img/petit-prince.jpg"
+}
