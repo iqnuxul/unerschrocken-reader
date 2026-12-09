@@ -19,6 +19,7 @@ import html, json, os, re, subprocess, sys, tempfile, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOKS = os.path.join(ROOT, "src", "books")
 SALT = "f2b4c6dd6e8a536cea0b8226272fe21b"
+REMEMBER_DAYS = 365   # 勾选「记住密码」后，这台设备多少天内不用再输
 AFDIAN = '<a href="https://afdian.com/a/einwohnervonb612" target="_blank" rel="noopener"'
 esc = html.escape
 CH_RE = r"(?:kapitel|chapitre|_ch)(\d+)(?:_data)?\.js$"   # kapitel5.js、chapitre5.js 或 money_ch5_data.js
@@ -182,8 +183,21 @@ def build(files):
             plain = os.path.join(tmp, chapter_file(b, n))
             build_page(b, n, f, plain)
             subprocess.run(["npx", "--yes", "staticrypt@3.5.4", plain, "-p", pw, "-s", SALT,
-                            "--short", "--remember", "false", "-d", ROOT], check=True, cwd=tmp,
-                           stdout=subprocess.DEVNULL)
+                            "--short", "--remember", str(REMEMBER_DAYS), "-d", ROOT,
+                            "--template-title", f"{b['zh']} · 逐句精读",
+                            "--template-instructions", f"《{b['zh']}》读书会成员专用，请输入密码",
+                            "--template-placeholder", "密码",
+                            "--template-button", "进入",
+                            "--template-remember", f"记住密码（这台设备 {REMEMBER_DAYS} 天内不用再输）",
+                            "--template-error", "密码不对，再试一次"],
+                           check=True, cwd=tmp, stdout=subprocess.DEVNULL)
+        # 每本书的密码分开记：不同书密码不同，共用一个位置会互相覆盖
+        out = os.path.join(ROOT, chapter_file(b, n))
+        page = open(out, encoding="utf-8").read()
+        for k in ("staticrypt_passphrase", "staticrypt_expiration"):
+            assert page.count(f'"{k}"') == 1, k
+            page = page.replace(f'"{k}"', f'"{k}_{b["prefix"]}"')
+        open(out, "w", encoding="utf-8").write(page)
         print(f"✓ {b['zh']} 第 {n} 章 → {chapter_file(b, n)}")
 
 # ---------- 目录页与书架 ----------
