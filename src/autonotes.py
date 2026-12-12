@@ -526,7 +526,8 @@ def ingest(path):
          "color": COLORS[sum(map(ord, slug)) % len(COLORS)], "prefix": prefix,
          "speak_word": info["title"], "chapters": chapters}
     for k in ("month", "zh", "tag", "note", "color", "book_cover", "cover", "speak_word", "password", "password_secret", "palette", "legacy"):
-        if old.get(k): b[k] = old[k]
+        if old.get(k) and not (k == "note" and re.search(r"准备中|敬请期待", old[k])):   # 占位简介不要沿用
+            b[k] = old[k]
     if book.get("cover") and not b.get("book_cover"):
         data, cext = book["cover"]
         rel = f"img/{slug}{cext if cext in ('.jpg', '.jpeg', '.png', '.webp', '.gif') else '.jpg'}"
