@@ -1,0 +1,13 @@
+{
+  "month": "2027-12",
+  "zh": "小王子",
+  "title": "Der kleine Prinz",
+  "author": "Antoine de Saint-Exupéry",
+  "tag": "童话",
+  "note": "飞行员在沙漠里遇见来自 B612 星球的小王子，听他讲玫瑰、狐狸和驯服的故事。",
+  "color": "#2f5f9e",
+  "book_cover": "img/petit-prince.jpg",
+  "prefix": "kleinerprinz",
+  "speak_word": "Der kleine Prinz",
+  "chapters": []
+}
