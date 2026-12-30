@@ -369,7 +369,51 @@ a.ch{box-shadow:4px 4px 0 var(--c);transition:transform .15s}a.ch:hover{transfor
 .soon{color:var(--muted);border:2px dashed var(--line);border-radius:14px;padding:22px}
 """
 
+GRID_CSS = """
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:28px 40px}
+.pt{display:block;width:260px;color:inherit;text-decoration:none}
+.pt img{display:block;width:240px;height:300px;object-fit:cover;margin:0 auto;border-radius:14px;transition:transform .25s}
+a.pt:hover img{transform:translateY(-6px) rotate(-2deg) scale(1.04)}
+.pt.off img{filter:grayscale(1);opacity:.45}
+.pt b{display:block;margin-top:10px;font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:24px;line-height:1.25;color:var(--c)}
+.pt img.bc{object-fit:contain}
+.pt.off b{color:var(--muted)}
+.pt i{display:block;font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:17px;color:var(--muted)}
+.pt span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.photos{margin:44px auto 0;max-width:720px;text-align:left;font-size:12.5px;color:var(--muted)}.photos summary{cursor:pointer;text-align:center}.photos a{color:inherit}
+@media(max-width:600px){.grid{gap:24px 12px}.pt{width:calc(50% - 6px)}.pt img{width:100%;height:auto;aspect-ratio:4/5}.pt b{font-size:19px}.pt i{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.pt img{transition:none}}
+"""
+
+def build_portraits(b):
+    """目录页的人物照片版（book.json 里 "layout": "portraits"）：每章一张照片，章节里写 img / role / credit。"""
+    pub, files, cards, credits = set(published(b)), data_files(b), "", []
+    for n, c in enumerate(b["chapters"], 1):
+        nx = b["chapters"][n]["page"] - 1 if n < len(b["chapters"]) else None
+        info = f'第 {c["page"]}' + (f'–{nx}' if nx and nx > c["page"] else "") + ' 页'
+        if n in files: info += f' · {len(re.findall(r"^\[\d+,", open(files[n], encoding="utf-8").read(), re.M))} 句'
+        if n not in pub: info += " · 待更新"
+        inner = (f'<img src="{esc(c.get("img") or b.get("book_cover", ""))}" alt="{esc(orig(c))}" loading="lazy"{"" if c.get("img") else ' class="bc"'}><b>{esc(orig(c))}</b>'
+                 f'<i>{esc(c.get("role") or c.get("zh", ""))}</i><span>{info}</span>')
+        col = PORTRAIT_COLORS[(n - 1) % len(PORTRAIT_COLORS)]
+        cards += (f'<a class="pt" href="{chapter_file(b, n)}" style="--c:{col}">{inner}</a>\n' if n in pub
+                  else f'<div class="pt off">{inner}</div>\n')
+        cr = c.get("credit")
+        if cr:
+            lic = f'<a href="{esc(cr["lic_url"])}" target="_blank" rel="noopener">{esc(cr["lic"])}</a>' if cr.get("lic_url") else esc(cr["lic"])
+            credits.append(f'<a href="{esc(cr["url"])}" target="_blank" rel="noopener">{esc(orig(c))}</a>：{esc(cr["by"])}，{lic}')
+    out = HEAD.format(title=f'{esc(b["zh"])} · 逐句精读', css=GRID_CSS)
+    out += (f'<p class="back"><a href="./">← 返回书架</a></p>\n<h1>{esc(b["zh"])}</h1>\n<div class="de">{esc(b["title"])}</div>\n'
+            f'<div class="sub">{esc(b["author"])} · 逐句精读：点单词发音，中文可遮住自测，每页可留言讨论</div>\n'
+            f'<p class="credit">♥ 为爱发电：{AFDIAN}>小怪</a></p>\n<div class="grid">\n{cards}</div>\n')
+    if credits:
+        out += f'<details class="photos"><summary>照片来源（Wikimedia Commons，均经裁剪）</summary><p>{"<br>".join(credits)}</p></details>\n'
+    open(os.path.join(ROOT, index_file(b)), "w", encoding="utf-8").write(out + FOOT)
+
+PORTRAIT_COLORS = ["#6a3fa0", "#c4621a", "#ab3466", "#b3261e", "#d4541f", "#2f6fb0", "#234495", "#958523", "#23958f"]
+
 def build_index(b):
+    if b.get("layout") == "portraits": return build_portraits(b)
     pub = set(published(b))
     nums = sorted(set(range(1, len(b["chapters"]) + 1)) | set(data_files(b)) | pub)
     rows = ""
