@@ -1,4 +1,5 @@
 {
+  "lang": "de",
   "month": "2027-01",
   "zh": "是什么让我们强大",
   "title": "Was uns stark macht",
@@ -6,7 +7,120 @@
   "tag": "访谈录 · 女性",
   "note": "二十余位不同时代的杰出女性采访集，谈“如果不是……，我不会走到今天”。",
   "color": "#9c6b3e",
-  "book_cover": "img/was-uns-stark-macht.jpg",
   "prefix": "was-uns-stark-macht",
-  "chapters": []
+  "speak_word": "Was uns stark macht",
+  "chapters": [
+    {
+      "de": "Vorwort",
+      "zh": "前言",
+      "page": 1,
+      "label": "前言"
+    },
+    {
+      "de": "Amélie Nothomb",
+      "zh": "阿梅丽·诺冬",
+      "page": 17
+    },
+    {
+      "de": "Patti Smith",
+      "zh": "帕蒂·史密斯",
+      "page": 37
+    },
+    {
+      "de": "Virginie Despentes",
+      "zh": "维吉妮·德彭特",
+      "page": 50
+    },
+    {
+      "de": "Juliette Gréco",
+      "zh": "朱丽叶·格雷科",
+      "page": 70
+    },
+    {
+      "de": "Hélène Grimaud",
+      "zh": "埃莱娜·格里莫",
+      "page": 79
+    },
+    {
+      "de": "Claudia Cardinale",
+      "zh": "克劳迪娅·卡汀娜",
+      "page": 89
+    },
+    {
+      "de": "Joan Baez",
+      "zh": "琼·贝兹",
+      "page": 106
+    },
+    {
+      "de": "Asli Erdoğan",
+      "zh": "阿斯勒·埃尔多安",
+      "page": 119
+    },
+    {
+      "de": "Nicole Kidman",
+      "zh": "妮可·基德曼",
+      "page": 142
+    },
+    {
+      "de": "Anne Hidalgo",
+      "zh": "安妮·伊达尔戈",
+      "page": 151
+    },
+    {
+      "de": "Marianne Faithfull",
+      "zh": "玛丽安·菲斯福尔",
+      "page": 162
+    },
+    {
+      "de": "Vanessa Redgrave",
+      "zh": "瓦妮莎·雷德格瑞夫",
+      "page": 174
+    },
+    {
+      "de": "Delphine Horvilleur",
+      "zh": "德尔菲娜·奥维勒",
+      "page": 184
+    },
+    {
+      "de": "Shirin Ebadi",
+      "zh": "希林·伊巴迪",
+      "page": 199
+    },
+    {
+      "de": "Brigitte Bardot",
+      "zh": "碧姬·芭铎",
+      "page": 209
+    },
+    {
+      "de": "Agnès b.",
+      "zh": "阿涅斯·b",
+      "page": 235
+    },
+    {
+      "de": "Eve Ensler",
+      "zh": "伊芙·恩斯勒",
+      "page": 254
+    },
+    {
+      "de": "Cecilia Bartoli",
+      "zh": "切奇莉亚·巴托莉",
+      "page": 265
+    },
+    {
+      "de": "Hiam Abbass",
+      "zh": "希雅姆·阿巴斯",
+      "page": 280
+    },
+    {
+      "de": "Angélique Kidjo",
+      "zh": "安杰丽克·基乔",
+      "page": 295
+    },
+    {
+      "de": "Françoise Héritier",
+      "zh": "弗朗索瓦丝·埃里捷",
+      "page": 313
+    }
+  ],
+  "book_cover": "img/was-uns-stark-macht.jpg"
 }
